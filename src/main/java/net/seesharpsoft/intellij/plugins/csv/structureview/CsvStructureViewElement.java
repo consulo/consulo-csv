@@ -85,7 +85,7 @@ public abstract class CsvStructureViewElement implements StructureViewTreeElemen
 
     @Override
     @RequiredReadAction
-    public @Nullable Image getIcon(boolean unused) {
+    public @Nullable Image getIcon() {
         return IconDescriptorUpdaters.getIcon(myElement, ICON_FLAG_VISIBILITY);
     }
 
@@ -155,7 +155,7 @@ public abstract class CsvStructureViewElement implements StructureViewTreeElemen
         }
 
         @Override
-        public @Nullable Image getIcon(boolean unused) {
+        public @Nullable Image getIcon() {
             return CsvIconProvider.HEADER;
         }
     }
