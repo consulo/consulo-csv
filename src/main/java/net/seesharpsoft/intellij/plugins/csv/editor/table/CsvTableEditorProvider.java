@@ -15,9 +15,12 @@
  */
 package net.seesharpsoft.intellij.plugins.csv.editor.table;
 
+import consulo.fileEditor.FileEditorProvider;
+import consulo.fileEditor.FileEditorRequest;
+import org.jspecify.annotations.Nullable;
+import consulo.util.concurrent.coroutine.Coroutine;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.dumb.DumbAware;
-import consulo.fileEditor.AsyncFileEditorProvider;
 import consulo.fileEditor.FileEditor;
 import consulo.fileEditor.FileEditorPolicy;
 import consulo.fileEditor.FileEditorState;
@@ -36,7 +39,7 @@ import org.jdom.Element;
  * @since 2026-10-04
  */
 @ExtensionImpl
-public class CsvTableEditorProvider implements AsyncFileEditorProvider, DumbAware {
+public class CsvTableEditorProvider implements FileEditorProvider<FileEditorRequest<VirtualFile>>, DumbAware {
     public static final String EDITOR_TYPE_ID = "csv-table-editor";
 
     @Override
@@ -53,7 +56,11 @@ public class CsvTableEditorProvider implements AsyncFileEditorProvider, DumbAwar
     }
 
     @Override
-    public boolean accept(Project project, VirtualFile file) {
+    public Coroutine<FileEditorRequest<VirtualFile>, @Nullable FileEditorRequest<VirtualFile>> acceptAsync() {
+        return FileEditorProvider.acceptIf(request -> accept(request.project(), request.file()) ? request : null);
+    }
+
+    private static boolean accept(Project project, VirtualFile file) {
         return CsvEditorSettings.getInstance().getEditorPrio() != CsvEditorSettings.EditorPrio.TEXT_ONLY
             && CsvHelper.isCsvFile(project, file)
             && !SingleRootFileViewProvider.isTooLargeForIntelligence(file);
@@ -61,8 +68,8 @@ public class CsvTableEditorProvider implements AsyncFileEditorProvider, DumbAwar
 
     @Override
     @RequiredUIAccess
-    public FileEditor createEditor(Project project, VirtualFile file) {
-        return createEditorAsync(project, file).build();
+    public FileEditor create(FileEditorRequest<VirtualFile> request) {
+        return new CsvTableEditor(request.project(), request.file());
     }
 
     @Override
@@ -75,15 +82,5 @@ public class CsvTableEditorProvider implements AsyncFileEditorProvider, DumbAwar
         if (state instanceof CsvTableEditorState tableEditorState) {
             tableEditorState.write(project, targetElement);
         }
-    }
-
-    @Override
-    public Builder createEditorAsync(Project project, VirtualFile file) {
-        return new Builder() {
-            @Override
-            public FileEditor build() {
-                return new CsvTableEditor(project, file);
-            }
-        };
     }
 }

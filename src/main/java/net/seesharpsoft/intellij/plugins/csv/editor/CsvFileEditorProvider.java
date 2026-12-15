@@ -1,5 +1,13 @@
 package net.seesharpsoft.intellij.plugins.csv.editor;
 
+import consulo.fileEditor.TextEditor;
+import consulo.fileEditor.FileEditorProvider;
+import consulo.fileEditor.FileEditorRequest;
+import consulo.ui.annotation.RequiredUIAccess;
+import org.jspecify.annotations.Nullable;
+import consulo.application.concurrent.coroutine.ReadLock;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.fileEditor.text.TextEditorRequest;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.fileEditor.*;
 import consulo.language.impl.file.SingleRootFileViewProvider;
@@ -14,7 +22,7 @@ import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
 
 @ExtensionImpl
-public class CsvFileEditorProvider implements AsyncFileEditorProvider, DumbAware {
+public class CsvFileEditorProvider implements FileEditorProvider<TextEditorRequest>, DumbAware {
 
     public static final String EDITOR_TYPE_ID = "csv-text-editor";
 
@@ -37,7 +45,14 @@ public class CsvFileEditorProvider implements AsyncFileEditorProvider, DumbAware
     }
 
     @Override
-    public boolean accept(@NotNull Project project, @NotNull VirtualFile file) {
+    @SuppressWarnings("NullAway")
+    public Coroutine<FileEditorRequest<VirtualFile>, @Nullable TextEditorRequest> acceptAsync() {
+        // the cheap check goes first and needs no lock, the document is loaded under read lock
+        return FileEditorProvider.<FileEditorRequest<VirtualFile>>acceptIf(request -> accept(request.project(), request.file()) ? request : null)
+            .then(ReadLock.apply(TextEditorProvider::loadDocument));
+    }
+
+    private static boolean accept(@NotNull Project project, @NotNull VirtualFile file) {
         return CsvHelper.isCsvFile(project, file) && !SingleRootFileViewProvider.isTooLargeForContentLoading(file);
     }
 
@@ -51,8 +66,11 @@ public class CsvFileEditorProvider implements AsyncFileEditorProvider, DumbAware
 
     @NotNull
     @Override
-    public FileEditor createEditor(@NotNull Project project, @NotNull VirtualFile virtualFile) {
-        return createEditorAsync(project, virtualFile).build();
+    @RequiredUIAccess
+    public FileEditor create(@NotNull TextEditorRequest request) {
+        TextEditor textEditor = (TextEditor) TextEditorProvider.getInstance().create(request);
+        applySettings(textEditor.getEditor().getSettings(), CsvEditorSettings.getInstance());
+        return textEditor;
     }
 
     @Override
@@ -68,18 +86,5 @@ public class CsvFileEditorProvider implements AsyncFileEditorProvider, DumbAware
     @Override
     public void disposeEditor(@NotNull FileEditor editor) {
         TextEditorProvider.getInstance().disposeEditor(editor);
-    }
-
-    @NotNull
-    @Override
-    public Builder createEditorAsync(@NotNull Project project, @NotNull VirtualFile virtualFile) {
-        return new Builder() {
-            @Override
-            public FileEditor build() {
-                TextEditor textEditor = (TextEditor) TextEditorProvider.getInstance().createEditor(project, virtualFile);
-                applySettings(textEditor.getEditor().getSettings(), CsvEditorSettings.getInstance());
-                return textEditor;
-            }
-        };
     }
 }
