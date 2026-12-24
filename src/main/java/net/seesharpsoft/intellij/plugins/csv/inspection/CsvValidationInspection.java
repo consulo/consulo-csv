@@ -12,7 +12,6 @@ import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiElementVisitor;
 import consulo.language.util.IncorrectOperationException;
@@ -145,7 +144,7 @@ public class CsvValidationInspection extends LocalInspectionTool {
         public void applyFix(@Nonnull Project project, @Nonnull ProblemDescriptor descriptor) {
             try {
                 PsiElement element = descriptor.getPsiElement();
-                Document document = PsiDocumentManager.getInstance(project).getDocument(element.getContainingFile());
+                Document document = element.getContainingFile().getFileDocument();
                 List<Integer> quotePositions = new ArrayList<>();
 
                 int quotePosition = CsvIntentionHelper.getOpeningQuotePosition(element);
@@ -181,7 +180,7 @@ public class CsvValidationInspection extends LocalInspectionTool {
         public void applyFix(@Nonnull Project project, @Nonnull ProblemDescriptor descriptor) {
             try {
                 PsiElement element = descriptor.getPsiElement();
-                Document document = PsiDocumentManager.getInstance(project).getDocument(element.getContainingFile());
+                Document document = element.getContainingFile().getFileDocument();
                 CsvValueSeparator separator = CsvHelper.getValueSeparator(element.getContainingFile());
                 String text = document.getText();
                 document.setText(
@@ -206,7 +205,7 @@ public class CsvValidationInspection extends LocalInspectionTool {
         public void applyFix(@Nonnull Project project, @Nonnull ProblemDescriptor descriptor) {
             try {
                 PsiElement element = descriptor.getPsiElement();
-                Document document = PsiDocumentManager.getInstance(project).getDocument(element.getContainingFile());
+                Document document = element.getContainingFile().getFileDocument();
                 document.setText(document.getText() + "\"");
             }
             catch (IncorrectOperationException e) {

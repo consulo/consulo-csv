@@ -4,7 +4,6 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -28,7 +27,7 @@ public abstract class CsvShiftColumnIntentionAction extends CsvIntentionAction {
         CsvColumnInfo<PsiElement> leftColumnInfo,
         CsvColumnInfo<PsiElement> rightColumnInfo
     ) {
-        Document document = PsiDocumentManager.getInstance(project).getDocument(csvFile);
+        Document document = csvFile.getFileDocument();
         document.setText(
             changeLeftAndRightColumnOrder(document.getText(), CsvHelper.getValueSeparator(csvFile), leftColumnInfo, rightColumnInfo)
         );

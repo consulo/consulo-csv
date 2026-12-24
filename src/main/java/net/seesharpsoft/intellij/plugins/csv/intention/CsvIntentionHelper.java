@@ -3,7 +3,6 @@ package net.seesharpsoft.intellij.plugins.csv.intention;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.document.Document;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -59,7 +58,7 @@ public final class CsvIntentionHelper {
     @RequiredWriteAction
     public static void quoteAll(@Nonnull Project project, @Nonnull PsiFile psiFile) {
         try {
-            Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
+            Document document = psiFile.getFileDocument();
             List<Integer> quotePositions = new ArrayList<>();
             Collection<PsiElement> fields = getAllFields(psiFile);
             PsiElement separator;
@@ -94,7 +93,7 @@ public final class CsvIntentionHelper {
     @RequiredWriteAction
     public static void unquoteAll(@Nonnull Project project, @Nonnull PsiFile psiFile) {
         try {
-            Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
+            Document document = psiFile.getFileDocument();
             List<Integer> quotePositions = new ArrayList<>();
             Collection<PsiElement> fields = getAllFields(psiFile);
             for (PsiElement field : fields) {
@@ -119,7 +118,7 @@ public final class CsvIntentionHelper {
     @RequiredWriteAction
     public static void quoteValue(@Nonnull Project project, @Nonnull final PsiElement element) {
         try {
-            Document document = PsiDocumentManager.getInstance(project).getDocument(element.getContainingFile());
+            Document document = element.getContainingFile().getFileDocument();
             List<Integer> quotePositions = new ArrayList<>();
 
             int quotePosition = getOpeningQuotePosition(element.getFirstChild(), element.getLastChild());
@@ -144,7 +143,7 @@ public final class CsvIntentionHelper {
     @RequiredWriteAction
     public static void unquoteValue(@Nonnull Project project, @Nonnull final PsiElement element) {
         try {
-            Document document = PsiDocumentManager.getInstance(project).getDocument(element.getContainingFile());
+            Document document = element.getContainingFile().getFileDocument();
             List<Integer> quotePositions = new ArrayList<>();
 
             if (CsvHelper.getElementType(element.getFirstChild()) == CsvTypes.QUOTE) {
