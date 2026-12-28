@@ -5,12 +5,13 @@ import consulo.language.codeStyle.AbstractBlock;
 import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.codeStyle.Block;
 import consulo.language.codeStyle.SpacingBuilder;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import net.seesharpsoft.intellij.plugins.csv.CsvColumnInfo;
 import net.seesharpsoft.intellij.plugins.csv.CsvHelper;
 import net.seesharpsoft.intellij.plugins.csv.CsvLanguage;
 import net.seesharpsoft.intellij.plugins.csv.psi.CsvElementType;
 import net.seesharpsoft.intellij.plugins.csv.psi.CsvTypes;
-import net.seesharpsoft.intellij.plugins.csv.settings.CsvCodeStyleSettings;
+import net.seesharpsoft.intellij.plugins.csv.settings.CsvCodeStyle;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedReader;
@@ -155,27 +156,26 @@ public final class CsvFormatHelper {
         return result;
     }
 
-    public static int getTextLength(String textInput, CodeStyleSettings codeStyleSettings) {
+    public static int getTextLength(String textInput, CodeStyleValues codeStyle) {
         String text = textInput;
-        CsvCodeStyleSettings csvCodeStyleSettings = codeStyleSettings.getCustomSettings(CsvCodeStyleSettings.class);
         int length = 0;
-        if (csvCodeStyleSettings.TABULARIZE && !csvCodeStyleSettings.WHITE_SPACES_OUTSIDE_QUOTES && text.startsWith("\"")) {
+        if (codeStyle.get(CsvCodeStyle.TABULARIZE) && !codeStyle.get(CsvCodeStyle.WHITE_SPACES_OUTSIDE_QUOTES) && text.startsWith("\"")) {
             text = text.substring(1, text.length() - 1);
             text = BEGIN_WHITE_SPACE_PATTERN.matcher(text).replaceFirst("");
             text = END_WHITE_SPACE_PATTERN.matcher(text).replaceFirst("");
             length += 2;
         }
         length += CsvHelper.getMaxTextLineLength(text, input ->
-                csvCodeStyleSettings.ENABLE_WIDE_CHARACTER_DETECTION ?
-                        charWidth(input, csvCodeStyleSettings.TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE) :
+                codeStyle.get(CsvCodeStyle.ENABLE_WIDE_CHARACTER_DETECTION) ?
+                        charWidth(input, codeStyle.get(CsvCodeStyle.TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE)) :
                         input.length()
         );
 
         return length;
     }
 
-    public static int getTextLength(ASTNode node, CodeStyleSettings codeStyleSettings) {
-        return getTextLength(node.getText(), codeStyleSettings);
+    public static int getTextLength(ASTNode node, CodeStyleValues codeStyle) {
+        return getTextLength(node.getText(), codeStyle);
     }
 
     public static ASTNode getRoot(final ASTNode node) {
@@ -188,35 +188,35 @@ public final class CsvFormatHelper {
     }
 
     public static SpacingBuilder createSpaceBuilder(CodeStyleSettings settings) {
-        CsvCodeStyleSettings csvCodeStyleSettings = settings.getCustomSettings(CsvCodeStyleSettings.class);
+        CodeStyleValues codeStyle = settings.getValues(CsvLanguage.INSTANCE);
         SpacingBuilder builder = new SpacingBuilder(settings, CsvLanguage.INSTANCE);
-        if (csvCodeStyleSettings.TRIM_LEADING_WHITE_SPACES || csvCodeStyleSettings.TABULARIZE) {
+        if (codeStyle.get(CsvCodeStyle.TRIM_LEADING_WHITE_SPACES) || codeStyle.get(CsvCodeStyle.TABULARIZE)) {
             builder
-                    .after(CsvTypes.COMMA).spaceIf(csvCodeStyleSettings.SPACE_AFTER_SEPARATOR)
+                    .after(CsvTypes.COMMA).spaceIf(codeStyle.get(CsvCodeStyle.SPACE_AFTER_SEPARATOR))
                     .after(CsvTypes.CRLF).spaces(0)
                     .after(CsvElementType.DOCUMENT_START).spaces(0);
-            if (csvCodeStyleSettings.TABULARIZE && !csvCodeStyleSettings.WHITE_SPACES_OUTSIDE_QUOTES) {
+            if (codeStyle.get(CsvCodeStyle.TABULARIZE) && !codeStyle.get(CsvCodeStyle.WHITE_SPACES_OUTSIDE_QUOTES)) {
                 builder.before(CsvTypes.QUOTE).spaces(0);
             }
-        } else if (csvCodeStyleSettings.SPACE_AFTER_SEPARATOR) {
+        } else if (codeStyle.get(CsvCodeStyle.SPACE_AFTER_SEPARATOR)) {
             builder.after(CsvTypes.COMMA).spaces(1);
         }
 
-        if (csvCodeStyleSettings.TRIM_TRAILING_WHITE_SPACES || csvCodeStyleSettings.TABULARIZE) {
+        if (codeStyle.get(CsvCodeStyle.TRIM_TRAILING_WHITE_SPACES) || codeStyle.get(CsvCodeStyle.TABULARIZE)) {
             builder
-                    .before(CsvTypes.COMMA).spaceIf(csvCodeStyleSettings.SPACE_BEFORE_SEPARATOR)
+                    .before(CsvTypes.COMMA).spaceIf(codeStyle.get(CsvCodeStyle.SPACE_BEFORE_SEPARATOR))
                     .before(CsvTypes.CRLF).spaces(0);
-            if (csvCodeStyleSettings.TABULARIZE && !csvCodeStyleSettings.WHITE_SPACES_OUTSIDE_QUOTES) {
+            if (codeStyle.get(CsvCodeStyle.TABULARIZE) && !codeStyle.get(CsvCodeStyle.WHITE_SPACES_OUTSIDE_QUOTES)) {
                 builder.after(CsvTypes.QUOTE).spaces(0);
             }
-        } else if (csvCodeStyleSettings.SPACE_BEFORE_SEPARATOR) {
+        } else if (codeStyle.get(CsvCodeStyle.SPACE_BEFORE_SEPARATOR)) {
             builder.before(CsvTypes.COMMA).spaces(1);
         }
 
         return builder;
     }
 
-    public static Map<Integer, CsvColumnInfo<ASTNode>> createColumnInfoMap(ASTNode root, CodeStyleSettings settings) {
+    public static Map<Integer, CsvColumnInfo<ASTNode>> createColumnInfoMap(ASTNode root, CodeStyleValues codeStyle) {
         Map<Integer, CsvColumnInfo<ASTNode>> columnInfoMap = new HashMap<>();
         ASTNode child = root.getFirstChildNode();
         int row = 0;
@@ -226,7 +226,7 @@ public final class CsvFormatHelper {
                 ASTNode subChild = child.getFirstChildNode();
                 while (subChild != null) {
                     if (subChild.getElementType() == CsvTypes.FIELD) {
-                        int length = getTextLength(subChild, settings);
+                        int length = getTextLength(subChild, codeStyle);
                         if (!columnInfoMap.containsKey(column)) {
                             columnInfoMap.put(column, new CsvColumnInfo(column, length, row));
                         } else if (columnInfoMap.get(column).getMaxLength() < length) {

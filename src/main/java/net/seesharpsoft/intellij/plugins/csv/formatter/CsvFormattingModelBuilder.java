@@ -4,6 +4,7 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiElement;
 import net.seesharpsoft.intellij.plugins.csv.CsvLanguage;
 
@@ -16,11 +17,12 @@ public class CsvFormattingModelBuilder implements FormattingModelBuilder {
     public FormattingModel createModel(@Nonnull FormattingContext context) {
         PsiElement element = context.getPsiElement();
         CodeStyleSettings settings = context.getCodeStyleSettings();
+        CodeStyleValues codeStyle = settings.getValues(CsvLanguage.INSTANCE);
         ASTNode root = CsvFormatHelper.getRoot(element.getNode());
         CsvFormattingInfo formattingInfo = new CsvFormattingInfo(
-                settings,
+                codeStyle,
                 CsvFormatHelper.createSpaceBuilder(settings),
-                CsvFormatHelper.createColumnInfoMap(root, settings)
+                CsvFormatHelper.createColumnInfoMap(root, codeStyle)
         );
 
         return FormattingModelProvider.createFormattingModelForPsiFile(

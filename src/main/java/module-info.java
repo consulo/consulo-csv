@@ -16,7 +16,6 @@ open module net.seesharpsoft.intellij.plugins.csv {
     requires consulo.ide.api;
     requires consulo.language.api;
     requires consulo.language.code.style.api;
-    requires consulo.language.code.style.ui.api;
     requires consulo.language.editor.api;
     requires consulo.language.impl;
     requires consulo.language.spellchecker.api;

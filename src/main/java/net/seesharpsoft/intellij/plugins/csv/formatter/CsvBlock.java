@@ -6,6 +6,7 @@ import consulo.language.ast.ASTNode;
 import consulo.language.ast.TokenType;
 import consulo.language.ast.IElementType;
 import net.seesharpsoft.intellij.plugins.csv.psi.CsvTypes;
+import net.seesharpsoft.intellij.plugins.csv.settings.CsvCodeStyle;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,7 +73,7 @@ public class CsvBlock extends AbstractBlock {
         if (child1 != null && !(child1 instanceof CsvDummyBlock) && !(child2 instanceof CsvDummyBlock)) {
             CsvBlockElement block1 = (CsvBlockElement) child1;
             CsvBlockElement block2 = (CsvBlockElement) child2;
-            if (myFormattingInfo.getCsvCodeStyleSettings().TABULARIZE && isTabularizeSpacingRequired(block1, block2)) {
+            if (myFormattingInfo.getCodeStyle().get(CsvCodeStyle.TABULARIZE) && isTabularizeSpacingRequired(block1, block2)) {
                 int spaces = block2.getColumnInfo().getMaxLength() - block2.getField().getTextLength() + getAdditionalSpaces(block1, block2);
                 spacing = Spacing.createSpacing(spaces, spaces, 0, true, 0);
             } else {
@@ -84,17 +85,17 @@ public class CsvBlock extends AbstractBlock {
 
     private boolean isTabularizeSpacingRequired(@NotNull CsvBlockElement block1, @NotNull CsvBlockElement block2) {
         return isAnyBlockASpacingSeparator(block1, block2) &&
-                (myFormattingInfo.getCsvCodeStyleSettings().WHITE_SPACES_OUTSIDE_QUOTES ||
+                (myFormattingInfo.getCodeStyle().get(CsvCodeStyle.WHITE_SPACES_OUTSIDE_QUOTES) ||
                         (!CsvFormatHelper.isQuotedField(block1) && !CsvFormatHelper.isQuotedField(block2)));
     }
 
     private boolean isAnyBlockASpacingSeparator(@NotNull CsvBlockElement block1, @NotNull CsvBlockElement block2) {
         return ((block1.getElementType() != CsvTypes.COMMA && block1.getElementType() != CsvTypes.CRLF) || block2.getElementType() != CsvTypes.CRLF) &&
                 (
-                        (myFormattingInfo.getCsvCodeStyleSettings().LEADING_WHITE_SPACES &&
+                        (myFormattingInfo.getCodeStyle().get(CsvCodeStyle.LEADING_WHITE_SPACES) &&
                                 (block1.getElementType() == DOCUMENT_START || block1.getElementType() == CsvTypes.COMMA || block1.getElementType() == CsvTypes.CRLF)
                         ) ||
-                                (!myFormattingInfo.getCsvCodeStyleSettings().LEADING_WHITE_SPACES &&
+                                (!myFormattingInfo.getCodeStyle().get(CsvCodeStyle.LEADING_WHITE_SPACES) &&
                                         (block2.getElementType() == CsvTypes.COMMA && block2.getElementType() != CsvTypes.CRLF)
                                 )
                 );
@@ -102,10 +103,10 @@ public class CsvBlock extends AbstractBlock {
 
     protected int getAdditionalSpaces(@Nullable CsvBlockElement child1, @NotNull CsvBlockElement child2) {
         int spaces = 0;
-        if (myFormattingInfo.getCsvCodeStyleSettings().SPACE_AFTER_SEPARATOR && child1.getElementType() == CsvTypes.COMMA) {
+        if (myFormattingInfo.getCodeStyle().get(CsvCodeStyle.SPACE_AFTER_SEPARATOR) && child1.getElementType() == CsvTypes.COMMA) {
             ++spaces;
         }
-        if (myFormattingInfo.getCsvCodeStyleSettings().SPACE_BEFORE_SEPARATOR && child2.getElementType() == CsvTypes.COMMA) {
+        if (myFormattingInfo.getCodeStyle().get(CsvCodeStyle.SPACE_BEFORE_SEPARATOR) && child2.getElementType() == CsvTypes.COMMA) {
             ++spaces;
         }
         return spaces;

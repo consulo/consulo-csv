@@ -1,0 +1,24 @@
+option.enable.wide.character.detection:
+    text: East Asian charset support (slower!)
+option.leading.white.spaces:
+    text: Leading whitespaces
+option.space.after.separator:
+    text: Space after separator
+option.space.before.separator:
+    text: Space before separator
+option.tabularize:
+    text: Enabled
+option.treat.ambiguous.characters.as.wide:
+    text: Double wide EA ambiguous characters
+option.trim.leading.white.spaces:
+    text: Trim leading whitespaces
+option.trim.trailing.white.spaces:
+    text: Trim trailing whitespaces
+option.white.spaces.outside.quotes:
+    text: Trimming/spacing outside quotes
+section.separator:
+    text: Separator
+section.tabularize:
+    text: Tabularize (ignores Trimming settings)
+section.trimming:
+    text: Trimming

@@ -3,9 +3,11 @@ package net.seesharpsoft.intellij.plugins.csv.formatter;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import consulo.util.collection.ContainerUtil;
-import net.seesharpsoft.intellij.plugins.csv.settings.CsvCodeStyleSettings;
+import net.seesharpsoft.intellij.plugins.csv.CsvLanguage;
+import net.seesharpsoft.intellij.plugins.csv.settings.CsvCodeStyle;
 import org.junit.Assert;
 
 import java.io.PrintWriter;
@@ -32,17 +34,16 @@ public class CsvFormatterTest extends BasePlatformTestCase {
                                           boolean LEADING_WHITE_SPACES,
                                           boolean ENABLE_WIDE_CHARACTER_DETECTION,
                                           boolean TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE) {
-//        CsvCodeStyleSettings csvCodeStyleSettings = CodeStyleSettingsManager.getSettings(getProject()).getCustomSettings(CsvCodeStyleSettings.class);
-        CsvCodeStyleSettings csvCodeStyleSettings = CodeStyleSettingsManager.getInstance(getProject()).getTemporarySettings().getCustomSettings(CsvCodeStyleSettings.class);
-        csvCodeStyleSettings.SPACE_BEFORE_SEPARATOR = SPACE_BEFORE_SEPARATOR;
-        csvCodeStyleSettings.SPACE_AFTER_SEPARATOR = SPACE_AFTER_SEPARATOR;
-        csvCodeStyleSettings.TRIM_LEADING_WHITE_SPACES = TRIM_LEADING_WHITE_SPACES;
-        csvCodeStyleSettings.TRIM_TRAILING_WHITE_SPACES = TRIM_TRAILING_WHITE_SPACES;
-        csvCodeStyleSettings.TABULARIZE = TABULARIZE;
-        csvCodeStyleSettings.WHITE_SPACES_OUTSIDE_QUOTES = WHITE_SPACES_OUTSIDE_QUOTES;
-        csvCodeStyleSettings.LEADING_WHITE_SPACES = LEADING_WHITE_SPACES;
-        csvCodeStyleSettings.ENABLE_WIDE_CHARACTER_DETECTION = ENABLE_WIDE_CHARACTER_DETECTION;
-        csvCodeStyleSettings.TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE = TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE;
+        CodeStyleValues codeStyle = CodeStyleSettingsManager.getInstance(getProject()).getTemporarySettings().getValues(CsvLanguage.INSTANCE);
+        codeStyle.set(CsvCodeStyle.SPACE_BEFORE_SEPARATOR, SPACE_BEFORE_SEPARATOR);
+        codeStyle.set(CsvCodeStyle.SPACE_AFTER_SEPARATOR, SPACE_AFTER_SEPARATOR);
+        codeStyle.set(CsvCodeStyle.TRIM_LEADING_WHITE_SPACES, TRIM_LEADING_WHITE_SPACES);
+        codeStyle.set(CsvCodeStyle.TRIM_TRAILING_WHITE_SPACES, TRIM_TRAILING_WHITE_SPACES);
+        codeStyle.set(CsvCodeStyle.TABULARIZE, TABULARIZE);
+        codeStyle.set(CsvCodeStyle.WHITE_SPACES_OUTSIDE_QUOTES, WHITE_SPACES_OUTSIDE_QUOTES);
+        codeStyle.set(CsvCodeStyle.LEADING_WHITE_SPACES, LEADING_WHITE_SPACES);
+        codeStyle.set(CsvCodeStyle.ENABLE_WIDE_CHARACTER_DETECTION, ENABLE_WIDE_CHARACTER_DETECTION);
+        codeStyle.set(CsvCodeStyle.TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE, TREAT_AMBIGUOUS_CHARACTERS_AS_WIDE);
     }
 
     private void initCsvCodeStyleSettings(int binarySettings) {
