@@ -1,27 +1,60 @@
 package net.seesharpsoft.intellij.plugins.csv.intention;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.csv.localize.CsvLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import jakarta.annotation.Nonnull;
 import net.seesharpsoft.intellij.plugins.csv.CsvColumnInfo;
 import net.seesharpsoft.intellij.plugins.csv.CsvColumnInfoMap;
+import net.seesharpsoft.intellij.plugins.csv.CsvFileType;
 import net.seesharpsoft.intellij.plugins.csv.CsvHelper;
+import net.seesharpsoft.intellij.plugins.csv.CsvLanguage;
 import net.seesharpsoft.intellij.plugins.csv.psi.CsvFile;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "csv.CsvShiftColumnRightIntentionAction", fileExtensions = "csv", categories = "CSV/TSV/PSV")
 public class CsvShiftColumnRightIntentionAction extends CsvShiftColumnIntentionAction {
+    @Override
+    public String getId() {
+        return "csv.CsvShiftColumnRightIntentionAction";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return CsvLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return CsvLocalize.intentionCsvShiftColumnRightDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            CsvFileType.INSTANCE,
+            CsvLocalize.intentionCsvShiftColumnRightBefore(),
+            CsvLocalize.intentionCsvShiftColumnRightAfter()
+        ));
+    }
+
     public CsvShiftColumnRightIntentionAction() {
         super(LocalizeValue.localizeTODO("Shift Column Right"));
     }
 
     @Override
-    public void invoke(@Nonnull Project project, Editor editor, @Nonnull PsiElement psiElement) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
         CsvFile csvFile = (CsvFile) psiElement.getContainingFile();
 
         PsiElement element = CsvHelper.getParentFieldElement(psiElement);
